@@ -1,0 +1,79 @@
+package com.aula.model.entities;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.concurrent.TimeUnit;
+
+import com.aula.model.exceptions.DomainException;
+
+public class Reservation {
+    private Integer roomNumber;
+    private Date checkIn;
+    private Date checkOut;
+    Date now = new Date();
+    
+    private static final SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+
+
+    public Reservation(Integer roomNumber, Date checkIn, Date checkOut) throws DomainException {
+        
+        if (checkIn.before(now) || checkOut.before(now)){
+            throw new DomainException("reservation dates for update must be future dates");
+        }
+        if (checkOut.before(checkIn)){
+            throw new DomainException("check-out date must be after check-in date");
+        }
+
+        this.roomNumber = roomNumber;
+        this.checkIn = checkIn;
+        this.checkOut = checkOut;
+    }
+
+    public Integer getRoomNumber() {
+        return roomNumber;
+    }
+
+    public void setRoomNumber(Integer roomNumber) {
+        this.roomNumber = roomNumber;
+    }
+
+    public Date getCheckIn() {
+        return checkIn;
+    }
+
+    public Date getCheckOut() {
+        return checkOut;
+    }
+
+    public long duration(){
+        long diff = checkOut.getTime() - checkIn.getTime();
+
+        return TimeUnit.DAYS.convert(diff,TimeUnit.MILLISECONDS);
+
+
+    }
+
+    public void updateDates(Date checkIn, Date checkOut) throws DomainException{
+
+ 
+        if (checkIn.before(now) || checkOut.before(now)){
+            throw new DomainException("reservation dates for update must be future dates");
+        }
+        if (checkOut.before(checkIn)){
+            throw new DomainException("check-out date must be after check-in date");
+        }
+
+        this.checkIn = checkIn;
+        this.checkOut = checkOut;
+    }
+    
+    @Override
+    public String toString(){
+        return "Room number: " + roomNumber + "\n" +
+        "Check-in date (dd/MM/yyyy): " + sdf.format(checkIn) + 
+        " Check-out date (dd/MM/yyyy): " + sdf.format(checkOut) + 
+        ", " + duration() + " nights";
+    }
+    
+
+}
